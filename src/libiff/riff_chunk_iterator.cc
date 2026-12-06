@@ -205,7 +205,7 @@ namespace iff {
             
             return true;
             
-        } catch (const parse_error& e) {
+        } catch (const parse_error&) {
             // Re-throw parse errors - they indicate real problems
             throw;
         } catch (const std::exception& e) {

@@ -21,7 +21,7 @@ namespace iff {
 
     // Byte swapping functions
     inline uint16_t swap16(uint16_t x) {
-        return (x << 8) | (x >> 8);
+        return static_cast<uint16_t>((x << 8) | (x >> 8));
     }
 
     inline uint32_t swap32(uint32_t x) {
@@ -118,7 +118,8 @@ namespace iff {
                 } else {
                     return swap32(x);
                 }
-            } else if constexpr (sizeof(T) == 8) {
+            } else {
+                // 8 bytes (the static_assert admits no other size)
                 if constexpr (std::is_signed_v <T>) {
                     return static_cast <T>(swap64(static_cast <uint64_t>(x)));
                 } else {
@@ -126,18 +127,16 @@ namespace iff {
                 }
             }
         } else if constexpr (std::is_floating_point_v <T>) {
-            // Floating point types
+            // Floating point types: float or double (the static_assert admits no other)
             if constexpr (sizeof(T) == 4) {
                 return swap_float(x);
-            } else if constexpr (sizeof(T) == 8) {
+            } else {
                 return swap_double(x);
             }
-        } else if constexpr (std::is_enum_v <T>) {
-            // Enum types - swap underlying type
+        } else {
+            // Enum types (the static_assert admits nothing else) - swap underlying type
             using underlying = std::underlying_type_t <T>;
             return static_cast <T>(swap_byte_order(static_cast <underlying>(x)));
         }
-        // should not be here. make compiler happy
-        return x;
     }
 }

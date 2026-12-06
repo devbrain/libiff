@@ -36,7 +36,8 @@ namespace iff {
             return 0;  // Already read all chunk data
         }
         
-        size = std::min(size, static_cast<std::size_t>(available));
+        // at most size, so it fits in a size_t
+        size = std::min<std::uint64_t>(size, available);
         
         try {
             std::size_t actual = m_reader->read(dst, size);

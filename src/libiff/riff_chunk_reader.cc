@@ -28,7 +28,7 @@ namespace iff {
         
         // Limit read to remaining bytes in chunk
         std::uint64_t available = remaining();
-        std::size_t to_read = static_cast<std::size_t>(std::min(static_cast<std::uint64_t>(size), available));
+        std::size_t to_read = std::min<std::uint64_t>(size, available); // at most size: fits in a size_t
         
         if (to_read == 0) {
             return 0;

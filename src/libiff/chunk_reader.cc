@@ -52,13 +52,11 @@ namespace iff {
     }
     
     std::vector<std::byte> chunk_reader::read_bytes(std::size_t n) {
-        // `remaining()` returns std::uint64_t. On platforms where
-        // size_t and uint64_t are distinct types (macOS x86_64: unsigned
-        // long vs unsigned long long) std::min can't deduce a common
-        // template parameter. `if constexpr` does NOT help here — this
-        // is a non-template function, so both arms get type-checked.
-        // Always cast to size_t.
-        std::size_t const to_read = std::min(n, static_cast<std::size_t>(remaining()));
+        // `remaining()` returns std::uint64_t, which is size_t on some
+        // platforms and a distinct type on others (macOS x86_64: unsigned
+        // long vs unsigned long long), so std::min is told the type. The
+        // smaller of the two is at most n, so it fits in a size_t.
+        std::size_t const to_read = std::min<std::uint64_t>(n, remaining());
 
         std::vector<std::byte> result(to_read);
         
